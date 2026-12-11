@@ -1,0 +1,50 @@
+const mysql = require('mysql2/promise');
+require('dotenv').config();
+
+async function testDelete() {
+  const pool = mysql.createPool({
+    host: '127.0.0.1',
+    port: 3306,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+  });
+
+  const conn = await pool.getConnection();
+  await conn.beginTransaction();
+
+  try {
+    // Pick an existing task to try to delete
+    const [rows] = await conn.query('SELECT id FROM tasks LIMIT 1');
+    if (rows.length === 0) {
+      console.log('No tasks found to delete');
+      return;
+    }
+    const taskId = rows[0].id;
+    console.log('Attempting to delete task ID:', taskId);
+
+    // Simulate the exact delete route logic
+    await conn.query('DELETE FROM task_assignments WHERE task_id = ? AND assignment_role = "primary"', [taskId]);
+    await conn.query('DELETE FROM task_assignments WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM task_dependencies WHERE task_id = ? OR depends_on_task_id = ?', [taskId, taskId]);
+    await conn.query('DELETE FROM tms_task_comments WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM tms_task_history WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM task_activity WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM task_history WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM task_status_history WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM tms_task_attachments WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM task_tags WHERE task_id = ?', [taskId]);
+    await conn.query('DELETE FROM tasks WHERE id = ?', [taskId]);
+
+    await conn.rollback(); // Rollback so we don't actually delete it
+    console.log('Delete logic ran without throwing SQL errors!');
+  } catch (error) {
+    console.error('SQL Error during delete simulation:', error.message);
+    await conn.rollback();
+  } finally {
+    conn.release();
+    await pool.end();
+  }
+}
+
+testDelete();

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.zip
+.DS_Store
+.env
+
+# Real HR export (employee names/IDs) — imported locally/on-server via
+# backend/import-workforce.js, never checked into version control.
+SBAHC Workforce.txt
+SBAHC Workforce.csv
+.claude/

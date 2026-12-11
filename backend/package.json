@@ -1,0 +1,19 @@
+{
+  "name": "sbahc-pmts-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node migrate.js",
+    "seed": "node seed.js",
+    "import:workforce": "node import-workforce.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.2",
+    "express": "^4.19.2",
+    "multer": "^2.2.0",
+    "mysql2": "^3.11.0"
+  }
+}
